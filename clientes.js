@@ -13,6 +13,9 @@ const firebaseConfig = {
   apiKey: "AIzaSyDsHmolc0W2ak6CjcpVr_inPT5xIq-Ml4A",
   authDomain: "agenda-unhas-289db.firebaseapp.com",
   projectId: "agenda-unhas-289db",
+  storageBucket: "agenda-unhas-289db.firebasestorage.app",
+  messagingSenderId: "362817015721",
+  appId: "1:362817015721:web:b2c6ed03cf4994b57afeb8"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -61,19 +64,32 @@ document.getElementById("btnAgendar").addEventListener("click", async () => {
         return;
     }
 
-    const q = query(agendaRef, where("horario", "==", horario));
-    const snapshot = await getDocs(q);
+    try {
 
-    if (!snapshot.empty) {
-        mensagem.textContent = "Horário indisponível";
-        return;
+        const q = query(agendaRef, where("horario", "==", horario));
+        const snapshot = await getDocs(q);
+
+        if (!snapshot.empty) {
+            mensagem.textContent = "Horário indisponível";
+            return;
+        }
+
+        await addDoc(agendaRef, { 
+            nome, 
+            numero, 
+            horario, 
+            criado: Date.now() 
+        });
+
+        mensagem.textContent = "Horário agendado ✨";
+
+        document.getElementById("nome").value = "";
+        document.getElementById("numero").value = "";
+        document.getElementById("horario").value = "";
+
+    } catch (erro) {
+
+        console.error("Erro Firebase:", erro);
+        mensagem.textContent = "Erro ao agendar ⚠️";
     }
-
-    await addDoc(agendaRef, { nome, numero, horario, criado: Date.now() });
-
-    mensagem.textContent = "Horário agendado ✨";
-
-    document.getElementById("nome").value = "";
-    document.getElementById("numero").value = "";
-    document.getElementById("horario").value = "";
 });
